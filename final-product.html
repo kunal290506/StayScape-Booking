@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Samarth Oils — Business Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══ ROOT VARIABLES ══ */
+:root{
+  --gold:#b8860b;--gold-lt:#d4a017;--gold-pale:#f5e6c0;
+  --bg:#faf7f2;--panel:#ffffff;--surface:#f4efe6;--surface2:#ede6d8;
+  --border:#e2d9c8;--border2:#cfc4ae;--text:#1a1510;--text2:#4a3f30;--muted:#8a7a62;
+  --green:#2d7d52;--green-bg:#eaf5ee;--red:#c0392b;--red-bg:#fdf0ef;
+  --blue:#2563a8;--blue-bg:#eff4fc;--orange:#c45c1a;--orange-bg:#fdf2eb;
+  --purple:#6b3fa0;--purple-bg:#f3eeff;
+  --radius:14px;--sidebar:270px;
+  --shadow:0 2px 16px rgba(90,70,40,.10);--shadow-lg:0 8px 40px rgba(90,70,40,.15);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:var(--surface);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--gold);}
+
+/* ══ LOGIN PAGE ══ */
+#loginPage{
+  position:fixed;inset:0;z-index:9999;background:#06060e;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+#bgCanvas{position:absolute;inset:0;width:100%;height:100%;}
+.login-card{
+  position:relative;z-index:10;
+  background:rgba(255,255,255,0.06);
+  backdrop-filter:blur(32px);-webkit-backdrop-filter:blur(32px);
+  border:1px solid rgba(255,255,255,0.13);
+  border-radius:28px;padding:52px 48px 44px;
+  width:420px;max-width:90vw;
+  box-shadow:0 32px 80px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.04),inset 0 1px 0 rgba(255,255,255,0.08);
+  animation:cardIn .6s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(32px) scale(.97)}to{opacity:1;transform:none}}
+.login-glow{
+  position:absolute;inset:-60px;z-index:-1;
+  background:radial-gradient(ellipse 60% 50% at 50% 60%, rgba(184,134,11,0.18) 0%, transparent 70%);
+  pointer-events:none;
+  animation:glowPulse 3s ease-in-out infinite;
+}
+@keyframes glowPulse{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
+.login-emblem{
+  width:68px;height:68px;border-radius:20px;
+  background:linear-gradient(135deg,#d4a017,#7a5200);
+  display:flex;align-items:center;justify-content:center;font-size:30px;
+  margin:0 auto 22px;
+  box-shadow:0 8px 32px rgba(184,134,11,0.55),0 0 0 1px rgba(255,255,255,0.1);
+  animation:emblemFloat 4s ease-in-out infinite;
+}
+@keyframes emblemFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.login-brand{text-align:center;margin-bottom:36px;}
+.login-brand h1{font-family:'Playfair Display',serif;font-size:32px;font-weight:900;color:#fff;letter-spacing:-.5px;margin-bottom:5px;}
+.login-brand h1 span{color:#d4a017;}
+.login-brand p{font-size:11px;color:rgba(255,255,255,.4);letter-spacing:2.5px;text-transform:uppercase;}
+.login-field{margin-bottom:16px;}
+.login-field label{display:block;font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:7px;}
+.login-field input{
+  width:100%;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.11);
+  border-radius:12px;padding:13px 16px;color:#fff;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;outline:none;transition:.25s;
+}
+.login-field input::placeholder{color:rgba(255,255,255,.22);}
+.login-field input:focus{border-color:rgba(212,160,23,.65);background:rgba(255,255,255,.11);box-shadow:0 0 0 3px rgba(184,134,11,.18);}
+.login-btn{
+  width:100%;margin-top:10px;
+  background:linear-gradient(135deg,#c9900d,#7a5200);
+  border:none;border-radius:12px;padding:14px;
+  color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700;
+  cursor:pointer;transition:.25s;
+  box-shadow:0 6px 28px rgba(184,134,11,.45);letter-spacing:.3px;
+}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(184,134,11,.6);}
+.login-btn:active{transform:translateY(0);}
+.login-error{color:#ff8080;font-size:13px;text-align:center;margin-top:12px;min-height:18px;font-weight:600;opacity:0;transition:.3s;}
+.login-error.show{opacity:1;}
+.login-footer{text-align:center;margin-top:22px;font-size:11px;color:rgba(255,255,255,.2);}
+
+/* ══ APP SHELL ══ */
+#app{display:flex;min-height:100vh;display:none;}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sidebar);background:var(--panel);border-right:1.5px solid var(--border);z-index:200;display:flex;flex-direction:column;box-shadow:4px 0 24px rgba(90,70,40,.07);}
+.sidebar-brand{padding:24px 22px 20px;border-bottom:1.5px solid var(--border);background:linear-gradient(135deg,#fffbf3,#faf5e8);}
+.brand-logo{display:flex;align-items:center;gap:12px;margin-bottom:4px;}
+.brand-emblem{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--gold),#8b6310);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 12px rgba(184,134,11,.3);}
+.brand-name{font-family:'Playfair Display',serif;font-size:21px;font-weight:900;color:var(--text);}
+.brand-name span{color:var(--gold);}
+.brand-tagline{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);padding-left:54px;}
+.nav-section-label{padding:18px 22px 6px;font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);font-weight:700;}
+.nav-item{display:flex;align-items:center;gap:11px;padding:11px 14px;margin:2px 8px;border-radius:10px;cursor:pointer;transition:.2s;color:var(--text2);font-size:13px;font-weight:500;position:relative;}
+.nav-item:hover{background:var(--surface);color:var(--text);}
+.nav-item.active{background:linear-gradient(135deg,rgba(184,134,11,.15),rgba(184,134,11,.07));color:var(--gold);border:1px solid rgba(184,134,11,.25);}
+.nav-item.active::before{content:'';position:absolute;left:-8px;top:50%;transform:translateY(-50%);width:3px;height:60%;background:var(--gold);border-radius:0 2px 2px 0;}
+.nav-icon{font-size:16px;width:22px;text-align:center;}
+.logout-btn{margin:8px;background:var(--red-bg);border:1.5px solid rgba(192,57,43,.2);color:var(--red);border-radius:10px;padding:10px 14px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;transition:.2s;display:flex;align-items:center;gap:8px;width:calc(100% - 16px);}
+.logout-btn:hover{background:var(--red);color:#fff;}
+.sidebar-footer{padding:8px 22px 18px;border-top:1.5px solid var(--border);font-size:11px;color:var(--muted);text-align:center;}
+.topbar{position:fixed;top:0;left:var(--sidebar);right:0;height:62px;z-index:100;background:rgba(250,247,242,.95);backdrop-filter:blur(12px);border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 30px;box-shadow:0 2px 12px rgba(90,70,40,.06);}
+.topbar-title{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;color:var(--text);}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.month-badge{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:6px 15px;font-size:13px;color:var(--muted);font-weight:500;}
+.month-badge b{color:var(--text);}
+.topbar-user{background:linear-gradient(135deg,var(--gold),#8b6310);color:#fff;border-radius:20px;padding:6px 14px;font-size:12px;font-weight:700;letter-spacing:.3px;}
+.main{margin-left:var(--sidebar);margin-top:62px;padding:28px 32px;min-height:calc(100vh - 62px);flex:1;}
+.page{display:none;}.page.active{display:block;animation:pageFade .3s ease;}
+@keyframes pageFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page-header{margin-bottom:24px;}
+.page-title{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--text);}
+.page-sub{color:var(--muted);font-size:13px;margin-top:4px;}
+.gold-line{width:40px;height:3px;background:var(--gold);border-radius:2px;margin-top:8px;}
+.month-selector{display:flex;gap:10px;align-items:center;margin-bottom:20px;flex-wrap:wrap;}
+.sel{background:var(--panel);border:1.5px solid var(--border);color:var(--text);border-radius:10px;padding:8px 13px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;outline:none;cursor:pointer;box-shadow:var(--shadow);transition:.2s;}
+.sel:focus{border-color:var(--gold);}.sel option{background:#fff;}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:#fff;padding:11px 22px;border-radius:30px;font-size:13px;z-index:9999;opacity:0;transition:.3s;pointer-events:none;box-shadow:0 8px 32px rgba(0,0,0,.2);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:8000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--panel);border:1.5px solid var(--border);border-radius:20px;padding:32px 28px;max-width:400px;width:90%;box-shadow:var(--shadow-lg);animation:pageFade .25s ease;}
+.modal-icon{font-size:36px;text-align:center;margin-bottom:12px;}
+.modal-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--text);text-align:center;margin-bottom:8px;}
+.modal-msg{font-size:13px;color:var(--muted);text-align:center;margin-bottom:24px;line-height:1.6;}
+.modal-actions{display:flex;gap:12px;}
+.modal-cancel{flex:1;background:var(--surface);border:1.5px solid var(--border);color:var(--text2);border-radius:10px;padding:12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:.2s;}
+.modal-cancel:hover{border-color:var(--border2);}
+.modal-confirm{flex:1;background:linear-gradient(135deg,var(--red),#922b21);color:#fff;border:none;border-radius:10px;padding:12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:.2s;}
+.modal-confirm:hover{opacity:.88;}
+
+/* ══ PRICES PAGE ══ */
+.prices-intro{background:linear-gradient(135deg,#fffbf0,#fdf5e0);border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:12px;padding:14px 18px;margin-bottom:20px;font-size:13px;color:var(--text2);}
+.prices-intro b{color:var(--gold);}
+/* Price month selector row */
+.price-month-bar{display:flex;align-items:center;gap:10px;margin-bottom:18px;background:var(--panel);border:1.5px solid var(--border);border-radius:12px;padding:12px 16px;box-shadow:var(--shadow);}
+.price-month-bar label{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);}
+.price-month-bar .sel{margin:0;}
+.price-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;}
+.price-card{background:var(--panel);border:1.5px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);transition:.25s;position:relative;}
+.price-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--gold-lt);}
+/* Fixed image area - uses solid color bg with emoji overlay if no img */
+.pc-img-area{height:105px;position:relative;overflow:hidden;}
+.pc-img-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:52px;opacity:.18;}
+.pc-img-area img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.88) saturate(1.1);}
+.pc-img-area img.error{display:none;}
+.pc-img-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 35%,rgba(0,0,0,.55) 100%);}
+.pc-img-name{position:absolute;bottom:8px;left:12px;font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7);}
+.pc-img-icon{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,.15);}
+.pc-body{padding:14px;}
+.pc-hist-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
+.pc-hist{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;}
+.pc-hist-chip{font-size:11px;padding:3px 8px;border-radius:20px;background:var(--surface);color:var(--muted);border:1px solid var(--border);}
+.pc-hist-chip.current{background:rgba(184,134,11,.12);color:var(--gold);border-color:rgba(184,134,11,.3);font-weight:700;}
+.pc-input-row{display:flex;align-items:center;margin-bottom:8px;}
+.pc-currency{background:var(--surface);border:1.5px solid var(--border);border-right:none;border-radius:10px 0 0 10px;padding:10px 11px;font-weight:700;color:var(--gold);font-size:14px;flex-shrink:0;}
+.pc-price-input{flex:1;background:var(--bg);border:1.5px solid var(--border);border-radius:0 10px 10px 0;padding:10px 11px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700;outline:none;transition:.2s;}
+.pc-price-input:focus{border-color:var(--gold);background:#fff;}
+.pc-preview{font-size:11px;color:var(--muted);min-height:16px;text-align:center;margin-bottom:8px;}
+.pc-actions{display:flex;gap:7px;}
+.pc-save-btn{flex:1;background:linear-gradient(135deg,var(--gold),#8b6310);color:#fff;border:none;padding:9px;border-radius:9px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:.2s;}
+.pc-save-btn:hover{opacity:.88;transform:translateY(-1px);}
+.pc-reset-btn{background:var(--surface);border:1.5px solid var(--border);color:var(--muted);border-radius:9px;padding:9px 10px;font-size:12px;cursor:pointer;transition:.2s;}
+.pc-reset-btn:hover{border-color:var(--red);color:var(--red);}
+
+/* ══ PAYMENT / ENTRY PAGE ══ */
+.date-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;max-width:680px;}
+.date-cell{aspect-ratio:1;background:var(--panel);border:1.5px solid var(--border);border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:.22s;position:relative;box-shadow:var(--shadow);}
+.date-cell:hover{border-color:var(--gold);transform:scale(1.06);background:#fffbf0;}
+.date-cell.has-data{border-color:var(--green);background:var(--green-bg);}
+.date-cell.has-data::after{content:'';position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--green);}
+.date-cell.today{border-color:var(--gold);background:rgba(184,134,11,.06);}
+.date-num{font-size:17px;font-weight:700;color:var(--text);}
+.date-sub{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:1px;}
+.day-ctrl-row{display:flex;align-items:center;gap:10px;margin-top:16px;max-width:680px;flex-wrap:wrap;}
+.clear-month-btn{background:var(--surface);border:1.5px solid var(--border);color:var(--muted);border-radius:9px;padding:8px 15px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:.2s;}
+.clear-month-btn:hover{border-color:var(--red);color:var(--red);}
+#entryInterface{display:none;}
+.entry-header{display:flex;align-items:center;gap:14px;margin-bottom:20px;}
+.back-btn{background:var(--panel);border:1.5px solid var(--border);color:var(--text2);border-radius:10px;padding:8px 15px;cursor:pointer;font-size:13px;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;transition:.2s;box-shadow:var(--shadow);}
+.back-btn:hover{border-color:var(--gold);color:var(--gold);}
+.entry-date-badge{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--text);}
+.entry-clear-btn{margin-left:auto;background:var(--red-bg);border:1.5px solid rgba(192,57,43,.25);color:var(--red);border-radius:9px;padding:8px 14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:.2s;}
+.entry-clear-btn:hover{background:var(--red);color:#fff;}
+.oil-entry-card{background:var(--panel);border:1.5px solid var(--border);border-radius:15px;margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow);}
+.oec-header{padding:13px 18px;display:flex;align-items:center;gap:11px;border-bottom:1.5px solid var(--border);position:relative;}
+.oec-color-bar{position:absolute;left:0;top:0;bottom:0;width:4px;}
+.oec-icon-wrap{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+.oec-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:600;}
+.oec-price-pill{margin-left:auto;background:rgba(184,134,11,.1);border:1px solid rgba(184,134,11,.25);border-radius:20px;padding:3px 11px;font-size:12px;font-weight:700;color:var(--gold);}
+.oec-body{padding:0;}
+.oec-cols{display:grid;grid-template-columns:1fr 1px 1fr;}
+/* vertical divider */
+.oec-divider{background:var(--border);width:1px;margin:14px 0;}
+.oec-col{padding:14px 18px;}
+.oec-col-head{display:flex;align-items:center;gap:7px;margin-bottom:10px;}
+.pay-badge-lg{font-size:11px;padding:4px 12px;border-radius:20px;font-weight:700;letter-spacing:.5px;}
+.pay-badge-lg.upi{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(37,99,168,.2);}
+.pay-badge-lg.cash{background:var(--green-bg);color:var(--green);border:1px solid rgba(45,125,82,.2);}
+.pay-col-sub{font-size:11px;color:var(--muted);}
+.input-group{display:flex;border:1.5px solid var(--border);border-radius:10px;overflow:hidden;background:var(--bg);transition:.2s;}
+.input-group:focus-within{border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px rgba(184,134,11,.1);}
+.input-unit{padding:9px 11px;background:var(--surface);font-size:11px;font-weight:700;color:var(--muted);border-right:1.5px solid var(--border);white-space:nowrap;display:flex;align-items:center;}
+.qty-field{flex:1;background:transparent;border:none;padding:9px 11px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:600;outline:none;min-width:0;}
+.rupee-calc{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:12px;color:var(--muted);}
+.rupee-calc .r-amt{font-weight:700;color:var(--green);font-size:13px;}
+.special-section{background:linear-gradient(135deg,#fffaf3,#fff8ed);border:1.5px solid rgba(196,92,26,.25);border-radius:15px;padding:18px;margin-top:6px;box-shadow:var(--shadow);}
+.special-section-title{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;color:var(--orange);margin-bottom:4px;display:flex;align-items:center;gap:7px;}
+.special-section-sub{font-size:12px;color:var(--muted);margin-bottom:14px;}
+.special-form-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:10px;align-items:end;margin-bottom:10px;}
+.form-field{display:flex;flex-direction:column;gap:5px;}
+.form-lbl{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);}
+.form-sel,.form-inp{background:var(--panel);border:1.5px solid var(--border);border-radius:9px;padding:9px 12px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;outline:none;transition:.2s;width:100%;}
+.form-sel{cursor:pointer;}.form-sel option{background:#fff;}
+.form-sel:focus,.form-inp:focus{border-color:var(--gold);}
+.pay-mode-toggle{display:flex;border:1.5px solid var(--border);border-radius:9px;overflow:hidden;}
+.ptoggle-btn{flex:1;padding:9px 6px;border:none;background:var(--panel);font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:.2s;color:var(--muted);}
+.ptoggle-btn.active.upi{background:var(--blue-bg);color:var(--blue);}
+.ptoggle-btn.active.cash{background:var(--green-bg);color:var(--green);}
+.add-sp-btn{background:linear-gradient(135deg,var(--orange),#9b3e0e);color:#fff;border:none;border-radius:9px;padding:9px 14px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;transition:.2s;white-space:nowrap;align-self:end;}
+.add-sp-btn:hover{opacity:.88;}
+.specials-list{display:flex;flex-direction:column;gap:7px;}
+.sp-item{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;}
+.sp-item-left{display:flex;align-items:center;gap:9px;}
+.sp-item-badge{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:700;}
+.sp-item-badge.upi{background:var(--blue-bg);color:var(--blue);}
+.sp-item-badge.cash{background:var(--green-bg);color:var(--green);}
+.sp-item-text{font-size:13px;font-weight:600;color:var(--text);}
+.sp-item-right{display:flex;align-items:center;gap:10px;}
+.sp-item-price{font-size:14px;font-weight:700;color:var(--orange);}
+.sp-item-avg{font-size:11px;color:var(--muted);}
+.sp-del{background:none;border:none;color:var(--border2);cursor:pointer;font-size:14px;transition:.2s;padding:2px 5px;}
+.sp-del:hover{color:var(--red);}
+.save-day-btn{width:100%;background:linear-gradient(135deg,var(--gold),#8b6310);color:#fff;border:none;padding:14px;border-radius:12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-top:18px;transition:.2s;box-shadow:0 6px 24px rgba(184,134,11,.3);}
+.save-day-btn:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(184,134,11,.4);}
+.save-msg{text-align:center;font-size:13px;color:var(--green);margin-top:8px;min-height:18px;font-weight:600;}
+
+/* ══ TODAY'S SALE SUMMARY (improved) ══ */
+.day-summary-panel{margin-top:24px;background:var(--panel);border:1.5px solid var(--border);border-radius:15px;overflow:hidden;box-shadow:var(--shadow);}
+.dsp-header{padding:14px 20px;background:var(--surface);border-bottom:1.5px solid var(--border);display:flex;align-items:center;gap:9px;}
+.dsp-header-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--text);}
+.dsp-header-sub{margin-left:auto;font-size:11px;color:var(--muted);}
+.dsp-body{padding:0 20px 14px;}
+
+/* each oil row in summary */
+.dsp-row{padding:12px 0;border-bottom:1px solid var(--border);}
+.dsp-row:last-of-type{border:none;}
+.dsp-row-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.dsp-oil-name{font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px;}
+.dsp-total-box{text-align:right;}
+.dsp-total{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--gold);}
+.dsp-total-rev{font-size:12px;font-weight:700;color:var(--green);}
+
+/* payment row with divider */
+.dsp-pay-row{display:flex;align-items:stretch;gap:0;background:var(--surface);border-radius:10px;overflow:hidden;border:1px solid var(--border);}
+.dsp-pay-block{flex:1;padding:8px 12px;display:flex;flex-direction:column;gap:3px;}
+.dsp-pay-block + .dsp-pay-block{border-left:1.5px solid var(--border);}
+.dsp-pay-label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+.dsp-pay-label.upi{color:var(--blue);}
+.dsp-pay-label.cash{color:var(--green);}
+.dsp-pay-label.special{color:var(--orange);}
+.dsp-pay-litres{font-size:13px;font-weight:700;color:var(--text);}
+.dsp-pay-amount{font-size:12px;font-weight:600;color:var(--muted);}
+.dsp-chip-none{font-size:11px;padding:4px 11px;border-radius:20px;background:var(--surface);color:var(--muted);border:1px solid var(--border);display:inline-block;margin-top:4px;}
+
+/* grand total row */
+.dsp-grand{padding:13px 0 4px;border-top:2px solid var(--border);display:flex;justify-content:space-between;align-items:center;margin-top:6px;}
+.dsp-grand-label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.dsp-grand-val{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--gold);}
+.dsp-grand-rev{font-size:13px;color:var(--green);font-weight:700;}
+.dsp-grand-breakdown{display:flex;gap:8px;margin-top:3px;flex-wrap:wrap;justify-content:flex-end;}
+.dsp-grand-chip{font-size:11px;padding:2px 9px;border-radius:20px;font-weight:700;}
+.dsp-grand-chip.upi{background:var(--blue-bg);color:var(--blue);}
+.dsp-grand-chip.cash{background:var(--green-bg);color:var(--green);}
+
+/* ══ SUMMARY PAGE ══ */
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:13px;margin-bottom:22px;}
+.sum-card{background:var(--panel);border:1.5px solid var(--border);border-radius:15px;overflow:hidden;box-shadow:var(--shadow);transition:.25s;}
+.sum-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);}
+.sum-card-top{height:4px;}
+.sum-card-body{padding:16px 16px 13px;}
+.sum-oil-name{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:7px;}
+.sum-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;align-items:center;}
+.sum-key{color:var(--muted);font-size:11px;}.sum-val{font-weight:700;color:var(--text);}
+.sum-val.rev{color:var(--green);}
+.sum-divider{height:1px;background:var(--border);margin:9px 0;}
+.sum-total-row{display:flex;justify-content:space-between;align-items:baseline;}
+.sum-total-key{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gold);}
+.sum-total-val{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--gold);}
+.sum-rev-row{margin-top:5px;text-align:right;}
+.sum-rev-val{font-size:13px;color:var(--green);font-weight:700;}
+.vol-card{background:var(--panel);border:1.5px solid var(--border);border-radius:15px;padding:22px;box-shadow:var(--shadow);}
+.vol-card-title{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:16px;}
+.bsr-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);}
+.bsr-row:last-child{border:none;}
+.bsr-left{display:flex;align-items:center;gap:9px;min-width:130px;}
+.bsr-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.bsr-name{font-size:13px;font-weight:600;}
+.bsr-bar-wrap{flex:1;margin:0 18px;height:7px;background:var(--surface);border-radius:4px;overflow:hidden;}
+.bsr-bar{height:100%;border-radius:4px;transition:width 1s ease;}
+.bsr-nums{text-align:right;}
+.bsr-litres{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--text);}
+.bsr-unit{font-size:11px;color:var(--muted);}
+.bsr-rev{font-size:12px;color:var(--green);font-weight:600;}
+
+/* ══ DAYWISE PAGE ══ */
+.tab-row{display:flex;gap:7px;margin-bottom:18px;flex-wrap:wrap;}
+.tab-btn{padding:8px 16px;border-radius:10px;border:1.5px solid var(--border);background:var(--panel);color:var(--text2);cursor:pointer;font-size:12px;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;transition:.2s;box-shadow:var(--shadow);}
+.tab-btn:hover{border-color:var(--gold);color:var(--gold);}
+.tab-btn.active{background:linear-gradient(135deg,rgba(184,134,11,.15),rgba(184,134,11,.05));color:var(--gold);border-color:rgba(184,134,11,.35);}
+.dw-summary-block{background:var(--panel);border:1.5px solid var(--border);border-radius:15px;overflow:hidden;margin-bottom:14px;box-shadow:var(--shadow);}
+.dw-sum-row{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;cursor:pointer;transition:.2s;user-select:none;}
+.dw-sum-row:hover{background:var(--surface);}
+.dw-sum-label{font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:9px;}
+.dw-sum-meta{display:flex;align-items:center;gap:14px;}
+.dw-sum-value{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;color:var(--gold);}
+.dw-sum-badge{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:700;}
+.dw-sum-badge.upi{background:var(--blue-bg);color:var(--blue);}
+.dw-sum-badge.cash{background:var(--green-bg);color:var(--green);}
+.dw-sum-badge.rev{background:var(--orange-bg);color:var(--orange);}
+.dw-arrow{font-size:15px;color:var(--muted);transition:transform .25s;}
+.dw-arrow.open{transform:rotate(180deg);}
+.dw-expand-body{display:none;padding:0 20px 14px;border-top:1px solid var(--border);background:#fdfaf5;}
+.dw-expand-body.open{display:block;animation:pageFade .2s ease;}
+.dw-oil-item{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.dw-oil-item:last-child{border:none;}
+.dw-oil-item-name{font-weight:600;display:flex;align-items:center;gap:6px;}
+.dw-oil-item-val{font-weight:700;}
+.dw-oil-item-val.upi{color:var(--blue);}
+.dw-oil-item-val.cash{color:var(--green);}
+.dw-oil-item-val.total{color:var(--gold);font-family:'Playfair Display',serif;font-size:14px;}
+.table-wrap{overflow-x:auto;border-radius:11px;border:1.5px solid var(--border);box-shadow:var(--shadow);}
+.daytable{width:100%;border-collapse:collapse;font-size:13px;}
+.daytable th{padding:10px 13px;background:var(--surface);text-align:left;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);border-bottom:1.5px solid var(--border);}
+.daytable td{padding:9px 13px;border-bottom:1px solid var(--border);color:var(--text);background:var(--panel);}
+.daytable tr:last-child td{border:none;}
+.daytable tr:hover td{background:var(--surface);}
+.daytable td.zero{color:var(--border2);}
+.daytable td.total-col{font-weight:700;color:var(--gold);}
+.daytable td.date-col{color:var(--muted);font-size:12px;font-weight:600;}
+.daytable tfoot td{padding:10px 13px;background:var(--surface);border-top:2px solid var(--border);font-weight:700;color:var(--gold);font-size:13px;}
+
+/* ══ STOCK PAGE ══ */
+.stock-intro{background:linear-gradient(135deg,#f3eeff,#ede4ff);border:1px solid rgba(107,63,160,.2);border-left:4px solid var(--purple);border-radius:12px;padding:14px 18px;margin-bottom:20px;font-size:13px;color:var(--text2);}
+.stock-intro b{color:var(--purple);}
+.stock-setup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:24px;}
+.stock-setup-card{background:var(--panel);border:1.5px solid var(--border);border-radius:13px;padding:14px;box-shadow:var(--shadow);}
+.ssc-header{display:flex;align-items:center;gap:9px;margin-bottom:10px;}
+.ssc-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;}
+.ssc-name{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;}
+.ssc-input-wrap{display:flex;align-items:center;}
+.ssc-unit{background:var(--surface);border:1.5px solid var(--border);border-right:none;border-radius:9px 0 0 9px;padding:9px 10px;font-size:11px;font-weight:700;color:var(--muted);}
+.ssc-input{flex:1;background:var(--bg);border:1.5px solid var(--border);border-radius:0 9px 9px 0;padding:9px 10px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;outline:none;transition:.2s;min-width:0;}
+.ssc-input:focus{border-color:var(--purple);background:#fff;}
+.ssc-save-btn{margin-top:8px;width:100%;background:linear-gradient(135deg,var(--purple),#4a2070);color:#fff;border:none;padding:8px;border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:.2s;}
+.ssc-save-btn:hover{opacity:.88;}
+.stock-day-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;max-width:680px;margin-bottom:20px;}
+.stock-day-cell{aspect-ratio:1;background:var(--panel);border:1.5px solid var(--border);border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:.22s;position:relative;box-shadow:var(--shadow);}
+.stock-day-cell:hover{border-color:var(--purple);transform:scale(1.05);background:#f8f3ff;}
+.stock-day-cell.has-stock-data{border-color:var(--purple);background:var(--purple-bg);}
+.stock-day-cell.today-stock{border-color:var(--purple);background:rgba(107,63,160,.06);}
+#stockEntryInterface{display:none;}
+.stock-entry-header{display:flex;align-items:center;gap:14px;margin-bottom:20px;}
+.stock-oil-row{background:var(--panel);border:1.5px solid var(--border);border-radius:14px;margin-bottom:10px;overflow:hidden;box-shadow:var(--shadow);}
+.sor-header{padding:12px 18px;display:flex;align-items:center;gap:10px;border-bottom:1.5px solid var(--border);background:var(--surface);}
+.sor-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.sor-name{font-family:'Playfair Display',serif;font-size:16px;font-weight:600;}
+.sor-opening-stock{margin-left:auto;font-size:12px;color:var(--muted);}
+.sor-opening-stock b{color:var(--purple);font-size:14px;}
+.sor-body{padding:14px 18px;}
+.sor-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.sor-field{display:flex;flex-direction:column;gap:6px;}
+.sor-lbl{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);}
+.sor-input-group{display:flex;border:1.5px solid var(--border);border-radius:9px;overflow:hidden;background:var(--bg);transition:.2s;}
+.sor-input-group:focus-within{border-color:var(--purple);background:#fff;box-shadow:0 0 0 3px rgba(107,63,160,.1);}
+.sor-unit{padding:9px 10px;background:var(--surface);font-size:11px;font-weight:700;color:var(--muted);border-right:1.5px solid var(--border);}
+.sor-input{flex:1;background:transparent;border:none;padding:9px 10px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:600;outline:none;min-width:0;}
+.sor-preview{margin-top:10px;background:var(--purple-bg);border:1px solid rgba(107,63,160,.2);border-radius:9px;padding:10px 14px;font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.sor-preview-label{color:var(--muted);font-size:12px;}
+.sor-preview-result{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--purple);}
+.save-stock-btn{width:100%;background:linear-gradient(135deg,var(--purple),#4a2070);color:#fff;border:none;padding:14px;border-radius:12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-top:16px;transition:.2s;box-shadow:0 6px 24px rgba(107,63,160,.3);}
+.save-stock-btn:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(107,63,160,.4);}
+.stock-table-wrap{overflow-x:auto;border-radius:12px;border:1.5px solid var(--border);box-shadow:var(--shadow);margin-top:24px;}
+.stock-table{width:100%;border-collapse:collapse;font-size:13px;}
+.stock-table th{padding:10px 14px;background:var(--purple-bg);text-align:left;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--purple);border-bottom:1.5px solid rgba(107,63,160,.2);}
+.stock-table td{padding:9px 14px;border-bottom:1px solid var(--border);color:var(--text);background:var(--panel);}
+.stock-table tr:hover td{background:var(--surface);}
+.stock-table td.stock-date{color:var(--muted);font-size:12px;font-weight:600;}
+.stock-table td.stock-closing{color:var(--purple);font-weight:700;font-family:'Playfair Display',serif;font-size:14px;}
+.stock-table td.stock-low{color:var(--red);font-weight:700;}
+.stock-expand-btn{background:none;border:none;cursor:pointer;color:var(--purple);font-size:16px;transition:transform .25s;}
+.stock-expand-btn.open{transform:rotate(180deg);}
+.stock-detail-row{background:var(--purple-bg)!important;}
+.stock-detail-row td{padding:10px 14px!important;}
+.stock-detail-inner{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;}
+.stock-detail-chip{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid rgba(107,63,160,.15);border-radius:20px;padding:3px 12px;}
+.stock-detail-chip .sdc-label{color:var(--muted);}
+.stock-detail-chip .sdc-val{font-weight:700;color:var(--purple);}
+/* Clear stock month button */
+.clear-stock-month-btn{background:var(--red-bg);border:1.5px solid rgba(192,57,43,.2);color:var(--red);border-radius:9px;padding:8px 16px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:6px;}
+.clear-stock-month-btn:hover{background:var(--red);color:#fff;}
+.stock-ctrl-bar{display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap;}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     LOGIN PAGE
+════════════════════════════════════════ -->
+<div id="loginPage">
+  <canvas id="bgCanvas"></canvas>
+  <div class="login-card">
+    <div class="login-glow"></div>
+    <div class="login-emblem">🫙</div>
+    <div class="login-brand">
+      <h1>Samarth <span>Oils</span></h1>
+      <p>Business Manager &mdash; Secure Access</p>
+    </div>
+    <div class="login-field">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="Enter username" autocomplete="off"
+             onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="login-field">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Enter password"
+             onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Sign In &rarr;</button>
+    <div class="login-error" id="loginError">Incorrect username or password</div>
+    <div class="login-footer">Samarth Oils &copy; 2025 &middot; Private Access Only</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     APP SHELL
+════════════════════════════════════════ -->
+<div id="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo">
+        <div class="brand-emblem">🫙</div>
+        <div class="brand-name">Samarth <span>Oils</span></div>
+      </div>
+      <div class="brand-tagline">Business Manager</div>
+    </div>
+    <div class="nav-section-label">Navigation</div>
+    <div class="nav-item active" onclick="showPage('prices',this)"><span class="nav-icon">💰</span> Current Prices</div>
+    <div class="nav-item" onclick="showPage('payment',this)"><span class="nav-icon">📅</span> Mode of Payment</div>
+    <div class="nav-item" onclick="showPage('summary',this)"><span class="nav-icon">📊</span> Final Summary</div>
+    <div class="nav-item" onclick="showPage('daywise',this)"><span class="nav-icon">📆</span> Day-wise Breakdown</div>
+    <div class="nav-item" onclick="showPage('stock',this)"><span class="nav-icon">📦</span> Stock Tracker</div>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="doLogout()">🚪 Sign Out</button>
+      Samarth Oils &copy; 2025
+    </div>
+  </aside>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-title" id="topbarTitle">Current Prices</div>
+    <div class="topbar-right">
+      <div class="month-badge">📅 <b id="topbarMonth">—</b></div>
+      <div class="topbar-user">👤 samarth</div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ═══ PRICES PAGE ═══ -->
+    <div class="page active" id="page-prices">
+      <div class="page-header">
+        <div class="page-title">Current Prices</div>
+        <div class="page-sub">Set price per litre for each oil. Each month tracks its own prices.</div>
+        <div class="gold-line"></div>
+      </div>
+
+      <div class="prices-intro">
+        💡 <b>Monthly pricing:</b> Prices are saved per month. Use the selector below to view &amp; edit any month independently.
+      </div>
+
+      <!-- ← NEW: dedicated month/year selector for prices page -->
+      <div class="price-month-bar">
+        <label>📅 Editing prices for:</label>
+        <select class="sel" id="priceMonthSel" onchange="onPriceMonthChange()">
+          <option value="0">January</option><option value="1">February</option>
+          <option value="2">March</option><option value="3">April</option>
+          <option value="4">May</option><option value="5">June</option>
+          <option value="6">July</option><option value="7">August</option>
+          <option value="8">September</option><option value="9">October</option>
+          <option value="10">November</option><option value="11">December</option>
+        </select>
+        <select class="sel" id="priceYearSel" onchange="onPriceMonthChange()"></select>
+      </div>
+
+      <div class="price-grid" id="priceGrid"></div>
+    </div>
+
+    <!-- ═══ PAYMENT PAGE ═══ -->
+    <div class="page" id="page-payment">
+      <!-- Date grid view -->
+      <div id="dateView">
+        <div class="page-header">
+          <div class="page-title">Daily Sales Entry</div>
+          <div class="page-sub">Select a date to record oil sales.</div>
+          <div class="gold-line"></div>
+        </div>
+        <div class="month-selector">
+          <select class="sel" id="monthSel" onchange="renderDateGrid()">
+            <option value="0">January</option><option value="1">February</option>
+            <option value="2">March</option><option value="3">April</option>
+            <option value="4">May</option><option value="5">June</option>
+            <option value="6">July</option><option value="7">August</option>
+            <option value="8">September</option><option value="9">October</option>
+            <option value="10">November</option><option value="11">December</option>
+          </select>
+          <select class="sel" id="yearSel" onchange="renderDateGrid()"></select>
+        </div>
+        <div class="date-grid" id="dateGrid"></div>
+        <div class="day-ctrl-row">
+          <button class="clear-month-btn" onclick="clearMonth()">🗑 Clear Entire Month's Data</button>
+        </div>
+      </div>
+
+      <!-- Entry interface for a specific day -->
+      <div id="entryInterface">
+        <div class="entry-header">
+          <button class="back-btn" onclick="backToDates()">← Back</button>
+          <div class="entry-date-badge" id="entryDateLabel"></div>
+          <button class="entry-clear-btn" onclick="clearThisDay()">🗑 Clear This Day</button>
+        </div>
+
+        <!-- Oil entry cards (generated by JS) -->
+        <div id="oilSections"></div>
+
+        <!-- Special / Discounted Entry -->
+        <div class="special-section">
+          <div class="special-section-title">⭐ Special / Discounted Entry</div>
+          <div class="special-section-sub">For customers at a discounted rate — choose UPI or Cash.</div>
+          <div class="special-form-grid">
+            <div class="form-field">
+              <label class="form-lbl">Oil Type</label>
+              <select class="form-sel" id="spOil"></select>
+            </div>
+            <div class="form-field">
+              <label class="form-lbl">Qty (L)</label>
+              <input class="form-inp" id="spQty" type="number" min="0" step="0.1" placeholder="e.g. 2.5">
+            </div>
+            <div class="form-field">
+              <label class="form-lbl">Amount (₹)</label>
+              <input class="form-inp" id="spPrice" type="number" min="0" placeholder="e.g. 480">
+            </div>
+            <div class="form-field">
+              <label class="form-lbl">Payment</label>
+              <div class="pay-mode-toggle">
+                <button class="ptoggle-btn active upi" id="spModeUpi" onclick="setSpMode('upi')">📲 UPI</button>
+                <button class="ptoggle-btn cash" id="spModeCash" onclick="setSpMode('cash')">💵 Cash</button>
+              </div>
+            </div>
+            <button class="add-sp-btn" onclick="addSpecial()">+ Add</button>
+          </div>
+          <div class="specials-list" id="specialsList"></div>
+        </div>
+
+        <button class="save-day-btn" onclick="saveDay()">💾 Save Day's Entry</button>
+        <div class="save-msg" id="saveMsg"></div>
+
+        <!-- Today's Sale Summary -->
+        <div class="day-summary-panel">
+          <div class="dsp-header">
+            <span style="font-size:17px">📋</span>
+            <span class="dsp-header-title">Today's Sale Summary</span>
+            <span class="dsp-header-sub">Live totals</span>
+          </div>
+          <div class="dsp-body" id="dayTotalsBody"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SUMMARY PAGE ═══ -->
+    <div class="page" id="page-summary">
+      <div class="page-header">
+        <div class="page-title">Final Summary</div>
+        <div class="page-sub">Monthly totals — litres and revenue per oil.</div>
+        <div class="gold-line"></div>
+      </div>
+      <div class="month-selector">
+        <select class="sel" id="sumMonthSel" onchange="renderSummary()"></select>
+        <select class="sel" id="sumYearSel" onchange="renderSummary()"></select>
+      </div>
+      <div class="summary-grid" id="summaryGrid"></div>
+      <div class="vol-card">
+        <div class="vol-card-title">All Oils — Volume &amp; Revenue</div>
+        <div id="bigSummary"></div>
+      </div>
+    </div>
+
+    <!-- ═══ DAYWISE PAGE ═══ -->
+    <div class="page" id="page-daywise">
+      <div class="page-header">
+        <div class="page-title">Day-wise Breakdown</div>
+        <div class="page-sub">Click ▼ arrows to expand per-oil details.</div>
+        <div class="gold-line"></div>
+      </div>
+      <div class="month-selector">
+        <select class="sel" id="dwMonthSel" onchange="renderDaywise()"></select>
+        <select class="sel" id="dwYearSel" onchange="renderDaywise()"></select>
+      </div>
+      <div id="dwTotalsPanel"></div>
+      <div style="margin-top:22px;">
+        <div class="tab-row" id="dwTabs"></div>
+        <div id="dwContent"></div>
+      </div>
+    </div>
+
+    <!-- ═══ STOCK PAGE ═══ -->
+    <div class="page" id="page-stock">
+      <div class="page-header">
+        <div class="page-title">Stock Tracker</div>
+        <div class="page-sub">Set opening stock for the month. Each day's sales auto-update remaining stock.</div>
+        <div class="gold-line"></div>
+      </div>
+      <div class="stock-intro">📦 <b>How it works:</b> Set opening stock → enter daily production → sales auto-deducted → see running stock.</div>
+      <div class="month-selector">
+        <select class="sel" id="stMonthSel" onchange="renderStockPage()"></select>
+        <select class="sel" id="stYearSel" onchange="renderStockPage()"></select>
+      </div>
+
+      <!-- Clear stock month button -->
+      <div class="stock-ctrl-bar">
+        <button class="clear-stock-month-btn" onclick="clearStockMonth()">🗑 Clear This Month's Stock Data</button>
+      </div>
+
+      <div style="margin-bottom:6px;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);">Opening Stock for Selected Month (in Litres)</div>
+      <div class="stock-setup-grid" id="stockSetupGrid"></div>
+
+      <div style="margin-bottom:10px;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);">Daily Production Entry</div>
+      <div class="stock-day-grid" id="stockDayGrid"></div>
+      <div id="stockEntryInterface"></div>
+      <div id="stockTableWrap"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <div class="modal-icon" id="modalIcon">⚠️</div>
+    <div class="modal-title" id="modalTitle">Are you sure?</div>
+    <div class="modal-msg" id="modalMsg">This action cannot be undone.</div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-confirm" id="modalConfirmBtn">Delete</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════ -->
+<script>
+/* ──────────────────────────────────────────
+   3D PARTICLE CANVAS — FASTER & MORE ALIVE
+   ────────────────────────────────────────── */
+(function(){
+  const canvas = document.getElementById('bgCanvas');
+  const ctx    = canvas.getContext('2d');
+  let W, H;
+
+  /* Colour palette — gold tones + deep accents */
+  const COLORS = [
+    '#b8860b','#d4a017','#e8b800',
+    'rgba(184,134,11,0.7)','rgba(212,160,23,0.5)',
+    '#7a5200','#f5e6c0',
+    'rgba(255,200,80,0.6)','rgba(90,70,40,0.5)'
+  ];
+
+  function resize(){ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+
+  /* Create more particles and give them faster base speeds */
+  const particles = [];
+  for(let i = 0; i < 160; i++){
+    particles.push({
+      x  : Math.random() * 2600 - 650,
+      y  : Math.random() * 1500 - 250,
+      z  : Math.random() * 1100 + 40,
+      /* ↓ SPEED: vz was -0.4 — now -1.2 to -2.2 */
+      vz : -1.2 - Math.random() * 1.0,
+      vx : (Math.random() - .5) * 1.0,
+      vy : (Math.random() - .5) * 0.6,
+      color : COLORS[Math.floor(Math.random() * COLORS.length)],
+      size  : Math.random() * 3 + 0.5,
+    });
+  }
+
+  /* A separate set of fast "streaker" particles */
+  const streaks = [];
+  for(let i = 0; i < 30; i++){
+    streaks.push({
+      x  : Math.random() * 2200 - 400,
+      y  : Math.random() * 1200 - 150,
+      z  : Math.random() * 900 + 100,
+      vz : -3.5 - Math.random() * 2.5,
+      vx : (Math.random() - .5) * 0.4,
+      vy : (Math.random() - .5) * 0.2,
+    });
+  }
+
+  let frame = 0;
+
+  function project(x, y, z){
+    const fov = 700, cx = W / 2, cy = H / 2;
+    const s = fov / (fov + z);
+    return { x: cx + (x - cx) * s, y: cy + (y - cy) * s, s };
+  }
+
+  /* Pulsing glow rings at center */
+  let ringPulse = 0;
+
+  function draw(){
+    frame++;
+    ringPulse += 0.018;
+
+    /* Dark fade — small alpha = motion blur on fast particles */
+    ctx.fillStyle = 'rgba(6,6,14,0.22)';
+    ctx.fillRect(0, 0, W, H);
+
+    /* Radial warm gradient */
+    const grd = ctx.createRadialGradient(W/2, H*.6, 0, W/2, H*.6, Math.max(W,H)*.65);
+    grd.addColorStop(0,   'rgba(184,134,11,0.10)');
+    grd.addColorStop(.45, 'rgba(100,50,0,0.04)');
+    grd.addColorStop(1,   'transparent');
+    ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+
+    /* Pulsing ring */
+    const rr = 120 + Math.sin(ringPulse) * 30;
+    const rg = ctx.createRadialGradient(W/2, H/2, rr*.4, W/2, H/2, rr);
+    rg.addColorStop(0,   'rgba(184,134,11,0)');
+    rg.addColorStop(.8,  'rgba(184,134,11,0.07)');
+    rg.addColorStop(1,   'rgba(184,134,11,0)');
+    ctx.beginPath(); ctx.arc(W/2, H/2, rr, 0, Math.PI*2);
+    ctx.fillStyle = rg; ctx.fill();
+
+    /* Perspective floor grid */
+    ctx.save();
+    const gY = H * .62;
+    ctx.strokeStyle = 'rgba(184,134,11,0.07)'; ctx.lineWidth = 1;
+    for(let i = -16; i <= 16; i++){
+      ctx.beginPath(); ctx.moveTo(W/2 + i*70, H); ctx.lineTo(W/2, gY); ctx.stroke();
+    }
+    for(let j = 0; j < 14; j++){
+      const t = j / 13; const y = gY + t * (H - gY);
+      ctx.globalAlpha = 0.03 + t * .12;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    ctx.globalAlpha = 1; ctx.restore();
+
+    /* Streakers — draw as short lines for speed illusion */
+    streaks.forEach(p => {
+      const prev = project(p.x, p.y, p.z + 60);
+      p.z += p.vz; p.x += p.vx; p.y += p.vy;
+      if(p.z < 10){ p.z = 900; p.x = Math.random()*2200-400; p.y = Math.random()*1200-150; }
+      const cur = project(p.x, p.y, p.z);
+      ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(cur.x, cur.y);
+      ctx.strokeStyle = `rgba(212,160,23,${Math.min(.6,(900-p.z)/700)*.7})`;
+      ctx.lineWidth = cur.s * 1.5; ctx.stroke();
+    });
+
+    /* Main particles */
+    particles.forEach(p => {
+      p.z += p.vz; p.x += p.vx; p.y += p.vy;
+      if(p.z < 10){ p.z = 1100; p.x = Math.random()*2600-650; p.y = Math.random()*1500-250; }
+      const pr = project(p.x, p.y, p.z);
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, p.size * pr.s, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.min(1, (1100 - p.z) / 800) * .9;
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    /* Connection lines between nearby particles */
+    for(let i = 0; i < particles.length; i++){
+      const a = particles[i]; const pa = project(a.x, a.y, a.z);
+      for(let j = i+1; j < Math.min(i+6, particles.length); j++){
+        const b = particles[j]; const pb = project(b.x, b.y, b.z);
+        const dx = pa.x - pb.x, dy = pa.y - pb.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if(dist < 100){
+          ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y);
+          ctx.strokeStyle = `rgba(184,134,11,${0.22*(1-dist/100)})`;
+          ctx.lineWidth = .7; ctx.stroke();
+        }
+      }
+    }
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ──────────────────────────────────────────
+   LOGIN / LOGOUT
+   ────────────────────────────────────────── */
+function doLogin(){
+  const u   = document.getElementById('loginUser').value.trim();
+  const p   = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginError');
+  if(u === 'samarth' && p === 'samarth123'){
+    const lp = document.getElementById('loginPage');
+    lp.style.transition = 'opacity .5s ease'; lp.style.opacity = '0';
+    setTimeout(()=>{ lp.style.display='none'; document.getElementById('app').style.display='flex'; initApp(); }, 500);
+  } else {
+    err.classList.add('show'); document.getElementById('loginPass').value = '';
+    setTimeout(()=> err.classList.remove('show'), 3000);
+  }
+}
+function doLogout(){
+  document.getElementById('app').style.display = 'none';
+  const lp = document.getElementById('loginPage');
+  lp.style.display='flex'; lp.style.opacity='0'; lp.style.transition='opacity .4s';
+  setTimeout(()=>{ lp.style.opacity='1'; }, 30);
+  document.getElementById('loginUser').value=''; document.getElementById('loginPass').value='';
+}
+
+/* ──────────────────────────────────────────
+   OIL DATA & STORAGE
+   ────────────────────────────────────────── */
+/* Oil definitions — inline SVG colour backgrounds as fallback */
+const OILS = [
+  {key:'groundnut', name:'Groundnut',    icon:'🥜', color:'#c9a84c',
+   img:'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&q=80'},
+  {key:'sunflower', name:'Sunflower',    icon:'🌻', color:'#e8b800',
+   img:'https://images.unsplash.com/photo-1597362925123-77861d3fbac7?w=400&q=80'},
+  {key:'coconut',   name:'Coconut',      icon:'🥥', color:'#5aaa6e',
+   img:'https://images.unsplash.com/photo-1550989460-0adf9ea622e2?w=400&q=80'},
+  {key:'mustard',   name:'Mustard',      icon:'🌿', color:'#b5cc52',
+   img:'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=400&q=80'},
+  {key:'blackSes',  name:'Black Sesame', icon:'⚫', color:'#444444',
+   img:'https://images.unsplash.com/photo-1638191010860-4d5e3bb14d11?w=400&q=80'},
+  {key:'whiteSes',  name:'White Sesame', icon:'⚪', color:'#b0a890',
+   img:'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400&q=80'},
+  {key:'flaxseed',  name:'Flaxseed',     icon:'🌾', color:'#c29060',
+   img:'https://images.unsplash.com/photo-1612547441674-9f91cf87c834?w=400&q=80'},
+  {key:'castor',    name:'Castor',       icon:'🫙', color:'#9b7ec2',
+   img:'https://images.unsplash.com/photo-1619760546346-1a33f5cee81b?w=400&q=80'},
+  {key:'almond',    name:'Almond',       icon:'🌰', color:'#d4956a',
+   img:'https://images.unsplash.com/photo-1508061253366-f7da158b6d46?w=400&q=80'},
+];
+
+const DEFAULT_PRICES = {
+  groundnut:360, sunflower:370, coconut:700, mustard:400,
+  blackSes:624,  whiteSes:624,  flaxseed:500, castor:1100, almond:3000
+};
+
+function load(k,d){ try{ const v=localStorage.getItem(k); return v!==null?JSON.parse(v):d; }catch(e){return d;} }
+function save(k,v){ localStorage.setItem(k,JSON.stringify(v)); }
+
+let priceHistory  = load('so_priceHistory', {});
+let salesData     = load('so_sales',        {});
+let stockData     = load('so_stock',        {});
+let stockProduced = load('so_stockProd',    {});
+let prices        = {};
+
+/* Helpers */
+function getDaysInMonth(m,y){ return new Date(y,m+1,0).getDate(); }
+function getDaySuffix(d){ if(d===11||d===12||d===13)return'th'; if(d%10===1)return'st'; if(d%10===2)return'nd'; if(d%10===3)return'rd'; return'th'; }
+function dateKey(y,m,d){ return`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+function ymKey(m,y){ return`${y}-${String(m+1).padStart(2,'0')}`; }
+
+function getPriceForMonth(ok, ym){
+  const [y,m] = ym.split('-').map(Number);
+  for(let i=0; i<24; i++){
+    let mm=m-i, yy=y;
+    while(mm<=0){ mm+=12; yy--; }
+    const k = `${yy}-${String(mm).padStart(2,'0')}`;
+    if(priceHistory[k] && priceHistory[k][ok] !== undefined) return priceHistory[k][ok];
+  }
+  return DEFAULT_PRICES[ok] || 0;
+}
+
+function getCurrentYM(){
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`;
+}
+function loadPricesForMonth(ym){
+  prices = {};
+  OILS.forEach(o => { prices[o.key] = getPriceForMonth(o.key, ym); });
+}
+function updateTopbarMonth(m,y){
+  document.getElementById('topbarMonth').textContent =
+    ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m] + ' ' + y;
+}
+
+/* ──────────────────────────────────────────
+   MODAL
+   ────────────────────────────────────────── */
+let modalCallback = null;
+function showConfirm(icon,title,msg,btnLabel,cb){
+  document.getElementById('modalIcon').textContent  = icon;
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalMsg').textContent   = msg;
+  document.getElementById('modalConfirmBtn').textContent = btnLabel;
+  modalCallback = cb;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(){ document.getElementById('modalOverlay').classList.remove('open'); modalCallback=null; }
+document.getElementById('modalConfirmBtn').onclick = function(){ if(modalCallback)modalCallback(); closeModal(); };
+document.getElementById('modalOverlay').addEventListener('click', function(e){ if(e.target===this)closeModal(); });
+
+/* ──────────────────────────────────────────
+   APP INIT
+   ────────────────────────────────────────── */
+function initApp(){
+  const now = new Date();
+  initYearSelects();
+  /* Set month selectors to current month */
+  ['monthSel','sumMonthSel','dwMonthSel','stMonthSel'].forEach(id=>{
+    document.getElementById(id).value = now.getMonth();
+  });
+  /* Price page selector */
+  document.getElementById('priceMonthSel').value = now.getMonth();
+  updateTopbarMonth(now.getMonth(), now.getFullYear());
+  loadPricesForMonth(getCurrentYM());
+  renderPrices();
+  renderDateGrid();
+  renderSummary();
+  populateSpOil();
+}
+
+function initYearSelects(){
+  const now = new Date(); const yr = now.getFullYear();
+  ['yearSel','sumYearSel','dwYearSel','stYearSel','priceYearSel'].forEach(id=>{
+    const sel = document.getElementById(id); sel.innerHTML='';
+    for(let y=yr-2; y<=yr+1; y++)
+      sel.innerHTML += `<option value="${y}"${y===yr?' selected':''}>${y}</option>`;
+  });
+  /* Sync other month selectors from monthSel */
+  const ms = document.getElementById('monthSel');
+  ['sumMonthSel','dwMonthSel','stMonthSel'].forEach(id=>{
+    const s = document.getElementById(id); s.innerHTML=ms.innerHTML; s.value=ms.value;
+  });
+}
+
+const PAGE_TITLES = {
+  prices:'Current Prices', payment:'Daily Sales Entry',
+  summary:'Final Summary', daywise:'Day-wise Breakdown', stock:'Stock Tracker'
+};
+function showPage(id, el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el) el.classList.add('active');
+  document.getElementById('topbarTitle').textContent = PAGE_TITLES[id];
+  if(id==='summary') renderSummary();
+  if(id==='daywise') renderDaywise();
+  if(id==='stock')   renderStockPage();
+}
+
+/* ──────────────────────────────────────────
+   PRICES PAGE
+   ────────────────────────────────────────── */
+/* Returns the YM string for the price page selectors */
+function getPricePageYM(){
+  const m = parseInt(document.getElementById('priceMonthSel').value);
+  const y = parseInt(document.getElementById('priceYearSel').value);
+  return ymKey(m, y);
+}
+function onPriceMonthChange(){ renderPrices(); }
+
+function renderPrices(){
+  const ym  = getPricePageYM();
+  const [yy,mm] = ym.split('-').map(Number);
+  updateTopbarMonth(mm-1, yy);
+  loadPricesForMonth(ym);
+
+  document.getElementById('priceGrid').innerHTML = OILS.map(o => {
+    const cur = getPriceForMonth(o.key, ym);
+    /* Show last 3 months history */
+    let histHtml = '';
+    for(let i=2; i>=0; i--){
+      let mNum = mm - i, yNum = yy;
+      while(mNum <= 0){ mNum+=12; yNum--; }
+      const k = `${yNum}-${String(mNum).padStart(2,'0')}`;
+      const p = priceHistory[k] ? priceHistory[k][o.key] : null;
+      const mn = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mNum-1];
+      if(p != null)
+        histHtml += `<span class="pc-hist-chip${i===0?' current':''}">${mn}: ₹${p}</span>`;
+    }
+
+    /* Solid colour background as fallback; image layered on top */
+    return `
+    <div class="price-card">
+      <div class="pc-img-area" style="background:${o.color}22">
+        <div class="pc-img-bg">${o.icon}</div>
+        <img src="${o.img}" alt="${o.name}" loading="lazy"
+             onerror="this.classList.add('error')">
+        <div class="pc-img-overlay"></div>
+        <div class="pc-img-name">${o.name}</div>
+        <div class="pc-img-icon">${o.icon}</div>
+      </div>
+      <div class="pc-body">
+        <div class="pc-hist-label">Price History</div>
+        <div class="pc-hist">
+          ${histHtml || '<span style="font-size:11px;color:var(--muted)">No history yet</span>'}
+        </div>
+        <div class="pc-input-row">
+          <span class="pc-currency">₹</span>
+          <input class="pc-price-input" id="pi_${o.key}" type="number"
+                 value="${cur}" min="0" oninput="previewPC('${o.key}')">
+        </div>
+        <div class="pc-preview" id="pp_${o.key}"></div>
+        <div class="pc-actions">
+          <button class="pc-save-btn" onclick="savePrice('${o.key}')">💾 Save this Month</button>
+          <button class="pc-reset-btn"
+                  onclick="document.getElementById('pi_${o.key}').value=${DEFAULT_PRICES[o.key]||0};previewPC('${o.key}')"
+                  title="Reset to default">↩</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function previewPC(key){
+  const val = parseFloat(document.getElementById('pi_'+key).value) || 0;
+  const old = getPriceForMonth(key, getPricePageYM());
+  const diff = val - old;
+  const el  = document.getElementById('pp_'+key);
+  if(!diff){ el.textContent=''; return; }
+  el.innerHTML = diff > 0
+    ? `<span style="color:var(--red)">▲ +₹${diff} from ₹${old}</span>`
+    : `<span style="color:var(--green)">▼ ₹${Math.abs(diff)} from ₹${old}</span>`;
+}
+
+function savePrice(key){
+  const val = parseFloat(document.getElementById('pi_'+key).value) || 0;
+  const ym  = getPricePageYM();
+  if(!priceHistory[ym]) priceHistory[ym] = {};
+  priceHistory[ym][key] = val;
+  save('so_priceHistory', priceHistory);
+  loadPricesForMonth(ym);
+  renderPrices();
+  showToast(`✓ ${OILS.find(o=>o.key===key).name} price saved for ${ym}`);
+}
+
+/* ──────────────────────────────────────────
+   DATE GRID (Payment page)
+   ────────────────────────────────────────── */
+function renderDateGrid(){
+  const m = parseInt(document.getElementById('monthSel').value);
+  const y = parseInt(document.getElementById('yearSel').value);
+  updateTopbarMonth(m,y);
+  loadPricesForMonth(ymKey(m,y));
+
+  const days = getDaysInMonth(m,y);
+  const today = new Date();
+  const isCM  = (today.getMonth()===m && today.getFullYear()===y);
+  const todD  = today.getDate();
+
+  let html = '';
+  for(let d=1; d<=days; d++){
+    const k  = dateKey(y,m,d);
+    const e  = salesData[k];
+    const hasDat = e && Object.keys(e).some(x => x!=='specials' && (e[x].upi||e[x].cash));
+    html += `<div class="date-cell${hasDat?' has-data':''}${isCM&&d===todD?' today':''}"
+                  onclick="openEntry(${d},${m},${y})">
+               <span class="date-num">${d}</span>
+               <span class="date-sub">${getDaySuffix(d)}</span>
+             </div>`;
+  }
+  document.getElementById('dateGrid').innerHTML = html;
+}
+
+function clearThisDay(){
+  showConfirm('🗑','Clear This Day?','All sales for this day will be deleted.','Yes, Delete',()=>{
+    delete salesData[currentDateKey];
+    save('so_sales',salesData);
+    backToDates();
+    showToast('Day cleared');
+  });
+}
+function clearMonth(){
+  const m = parseInt(document.getElementById('monthSel').value);
+  const y = parseInt(document.getElementById('yearSel').value);
+  const mName = ['January','February','March','April','May','June','July','August',
+                 'September','October','November','December'][m];
+  showConfirm('⚠️',`Clear ${mName} ${y}?`,'All entries for this month will be permanently deleted.','Yes, Clear',()=>{
+    for(let d=1; d<=getDaysInMonth(m,y); d++) delete salesData[dateKey(y,m,d)];
+    save('so_sales',salesData);
+    renderDateGrid();
+    showToast(`${mName} data cleared`);
+  });
+}
+
+let currentDateKey = '', currentYM = '';
+function openEntry(d,m,y){
+  currentDateKey = dateKey(y,m,d);
+  currentYM      = ymKey(m,y);
+  loadPricesForMonth(currentYM);
+
+  const mNames = ['January','February','March','April','May','June','July','August',
+                  'September','October','November','December'];
+  document.getElementById('entryDateLabel').textContent = `${d}${getDaySuffix(d)} ${mNames[m]} ${y}`;
+
+  const ex = salesData[currentDateKey] || {};
+
+  /* Build oil entry cards */
+  document.getElementById('oilSections').innerHTML = OILS.map(o => {
+    const upi  = ex[o.key]?.upi  || '';
+    const cash = ex[o.key]?.cash || '';
+    const p    = prices[o.key]   || 0;
+    return `
+    <div class="oil-entry-card">
+      <div class="oec-header">
+        <div class="oec-color-bar" style="background:${o.color}"></div>
+        <div class="oec-icon-wrap" style="background:${o.color}22">${o.icon}</div>
+        <div class="oec-title">${o.name} Oil</div>
+        <div class="oec-price-pill">₹${p}/L</div>
+      </div>
+      <div class="oec-body">
+        <div class="oec-cols">
+          <!-- UPI column -->
+          <div class="oec-col">
+            <div class="oec-col-head">
+              <span class="pay-badge-lg upi">📲 UPI</span>
+              <span class="pay-col-sub">Bank Transfer</span>
+            </div>
+            <div class="input-group">
+              <span class="input-unit">L</span>
+              <input class="qty-field" id="e_${o.key}_upi" type="number" min="0" step="0.1"
+                     value="${upi}" placeholder="0.00" oninput="updateCalc('${o.key}','upi')">
+            </div>
+            <div class="rupee-calc">
+              <span>= </span>
+              <span class="r-amt" id="rc_${o.key}_upi">
+                ${upi ? '₹'+(parseFloat(upi)*p).toFixed(0) : '₹0'}
+              </span>
+            </div>
+          </div>
+          <!-- Divider -->
+          <div class="oec-divider"></div>
+          <!-- Cash column -->
+          <div class="oec-col">
+            <div class="oec-col-head">
+              <span class="pay-badge-lg cash">💵 Cash</span>
+              <span class="pay-col-sub">Hand Payment</span>
+            </div>
+            <div class="input-group">
+              <span class="input-unit">L</span>
+              <input class="qty-field" id="e_${o.key}_cash" type="number" min="0" step="0.1"
+                     value="${cash}" placeholder="0.00" oninput="updateCalc('${o.key}','cash')">
+            </div>
+            <div class="rupee-calc">
+              <span>= </span>
+              <span class="r-amt" id="rc_${o.key}_cash">
+                ${cash ? '₹'+(parseFloat(cash)*p).toFixed(0) : '₹0'}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  currentSpecials = (ex.specials || []).slice();
+  renderSpecialsList();
+
+  document.getElementById('dateView').style.display       = 'none';
+  document.getElementById('entryInterface').style.display = 'block';
+  document.getElementById('saveMsg').textContent = '';
+  renderDayTotals(ex);
+}
+
+function updateCalc(key, mode){
+  const val = parseFloat(document.getElementById(`e_${key}_${mode}`).value) || 0;
+  const p   = prices[key] || 0;
+  const el  = document.getElementById(`rc_${key}_${mode}`);
+  if(el) el.textContent = '₹'+(val*p).toFixed(0);
+}
+
+function backToDates(){
+  document.getElementById('dateView').style.display       = 'block';
+  document.getElementById('entryInterface').style.display = 'none';
+  renderDateGrid();
+}
+
+function saveDay(){
+  const entry = {};
+  OILS.forEach(o => {
+    entry[o.key] = {
+      upi  : parseFloat(document.getElementById('e_'+o.key+'_upi').value)  || 0,
+      cash : parseFloat(document.getElementById('e_'+o.key+'_cash').value) || 0,
+    };
+  });
+  entry.specials = currentSpecials.slice();
+  salesData[currentDateKey] = entry;
+  save('so_sales', salesData);
+  document.getElementById('saveMsg').textContent = '✓ Saved!';
+  showToast('Day entry saved!');
+  renderDayTotals(entry);
+  setTimeout(()=>{ document.getElementById('saveMsg').textContent = ''; }, 3000);
+}
+
+/* ──────────────────────────────────────────
+   SPECIAL ENTRIES
+   ────────────────────────────────────────── */
+let currentSpecials = [], currentSpMode = 'upi';
+
+function populateSpOil(){
+  document.getElementById('spOil').innerHTML =
+    OILS.map(o=>`<option value="${o.key}">${o.icon} ${o.name}</option>`).join('');
+}
+function setSpMode(m){
+  currentSpMode = m;
+  document.getElementById('spModeUpi').className  = 'ptoggle-btn' + (m==='upi' ?' active upi':'');
+  document.getElementById('spModeCash').className = 'ptoggle-btn cash' + (m==='cash'?' active cash':'');
+}
+function addSpecial(){
+  const ok    = document.getElementById('spOil').value;
+  const qty   = parseFloat(document.getElementById('spQty').value);
+  const price = parseFloat(document.getElementById('spPrice').value);
+  if(!qty || !price){ showToast('⚠️ Fill quantity and price'); return; }
+  const oil = OILS.find(o=>o.key===ok);
+  currentSpecials.push({ oilKey:ok, oilName:oil.name, icon:oil.icon, qty, price, mode:currentSpMode });
+  document.getElementById('spQty').value  = '';
+  document.getElementById('spPrice').value = '';
+  renderSpecialsList();
+}
+function renderSpecialsList(){
+  const c = document.getElementById('specialsList');
+  if(!currentSpecials.length){
+    c.innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center;padding:10px 0">No special entries yet.</div>';
+    return;
+  }
+  c.innerHTML = currentSpecials.map((s,i) => `
+    <div class="sp-item">
+      <div class="sp-item-left">
+        <span style="font-size:17px">${s.icon}</span>
+        <span class="sp-item-badge ${s.mode}">${s.mode==='upi'?'📲 UPI':'💵 Cash'}</span>
+        <span class="sp-item-text">${s.oilName} — ${s.qty}L</span>
+      </div>
+      <div class="sp-item-right">
+        <span class="sp-item-price">₹${s.price}</span>
+        <span class="sp-item-avg">₹${s.qty>0?(s.price/s.qty).toFixed(0):0}/L (disc.)</span>
+        <button class="sp-del" onclick="removeSpecial(${i})">✕</button>
+      </div>
+    </div>`).join('');
+}
+function removeSpecial(i){ currentSpecials.splice(i,1); renderSpecialsList(); }
+
+/* ──────────────────────────────────────────
+   TODAY'S SALE SUMMARY (improved)
+   ────────────────────────────────────────── */
+function renderDayTotals(entry){
+  const body = document.getElementById('dayTotalsBody');
+  if(!entry){ body.innerHTML='<div style="padding:12px 0;color:var(--muted);font-size:13px">No data yet.</div>'; return; }
+
+  let html = '';
+  let gLitres=0, gRevUPI=0, gRevCash=0;
+
+  OILS.forEach(o => {
+    const upi  = entry[o.key]?.upi  || 0;
+    const cash = entry[o.key]?.cash || 0;
+    const p    = prices[o.key] || 0;
+
+    /* Aggregate specials for this oil */
+    const spU = (entry.specials||[])
+      .filter(s => s.oilKey===o.key && s.mode==='upi')
+      .reduce((a,s)=>({qty:a.qty+s.qty, rev:a.rev+s.price}), {qty:0,rev:0});
+    const spC = (entry.specials||[])
+      .filter(s => s.oilKey===o.key && s.mode!=='upi')
+      .reduce((a,s)=>({qty:a.qty+s.qty, rev:a.rev+s.price}), {qty:0,rev:0});
+
+    const totalUpiL  = upi  + spU.qty;
+    const totalCashL = cash + spC.qty;
+    const totalL     = totalUpiL + totalCashL;
+
+    const revUPI  = upi*p  + spU.rev;
+    const revCash = cash*p + spC.rev;
+    const totalRev = revUPI + revCash;
+
+    gLitres   += totalL;
+    gRevUPI   += revUPI;
+    gRevCash  += revCash;
+
+    if(!totalL){
+      html += `
+      <div class="dsp-row">
+        <div class="dsp-row-top">
+          <div class="dsp-oil-name">${o.icon} ${o.name}</div>
+          <div><span class="dsp-chip-none">No sale</span></div>
+        </div>
+      </div>`;
+      return;
+    }
+
+    /* Build payment blocks */
+    let payBlocks = '';
+
+    if(totalUpiL > 0){
+      payBlocks += `
+      <div class="dsp-pay-block">
+        <div class="dsp-pay-label upi">📲 UPI</div>
+        <div class="dsp-pay-litres">${totalUpiL.toFixed(2)} L</div>
+        <div class="dsp-pay-amount">₹${revUPI.toFixed(0)}</div>
+        ${spU.qty>0?`<div style="font-size:10px;color:var(--orange);font-weight:600;margin-top:2px">⭐ incl. ${spU.qty.toFixed(1)}L disc.</div>`:''}
+      </div>`;
+    }
+    if(totalCashL > 0){
+      payBlocks += `
+      <div class="dsp-pay-block">
+        <div class="dsp-pay-label cash">💵 Cash</div>
+        <div class="dsp-pay-litres">${totalCashL.toFixed(2)} L</div>
+        <div class="dsp-pay-amount">₹${revCash.toFixed(0)}</div>
+        ${spC.qty>0?`<div style="font-size:10px;color:var(--orange);font-weight:600;margin-top:2px">⭐ incl. ${spC.qty.toFixed(1)}L disc.</div>`:''}
+      </div>`;
+    }
+
+    html += `
+    <div class="dsp-row">
+      <div class="dsp-row-top">
+        <div class="dsp-oil-name">${o.icon} ${o.name}</div>
+        <div class="dsp-total-box">
+          <div class="dsp-total">${totalL.toFixed(2)} L</div>
+          <div class="dsp-total-rev">₹${totalRev.toFixed(0)}</div>
+        </div>
+      </div>
+      <div class="dsp-pay-row">${payBlocks}</div>
+    </div>`;
+  });
+
+  /* Grand total row */
+  html += `
+  <div class="dsp-grand">
+    <span class="dsp-grand-label">Grand Total</span>
+    <div style="text-align:right">
+      <div class="dsp-grand-val">${gLitres.toFixed(2)} L</div>
+      <div class="dsp-grand-rev">₹${(gRevUPI+gRevCash).toFixed(0)}</div>
+      <div class="dsp-grand-breakdown">
+        <span class="dsp-grand-chip upi">📲 ₹${gRevUPI.toFixed(0)}</span>
+        <span class="dsp-grand-chip cash">💵 ₹${gRevCash.toFixed(0)}</span>
+      </div>
+    </div>
+  </div>`;
+
+  body.innerHTML = html;
+}
+
+/* ──────────────────────────────────────────
+   FINAL SUMMARY PAGE
+   ────────────────────────────────────────── */
+function renderSummary(){
+  const m  = parseInt(document.getElementById('sumMonthSel').value);
+  const y  = parseInt(document.getElementById('sumYearSel').value);
+  const ym = ymKey(m,y);
+  updateTopbarMonth(m,y);
+  loadPricesForMonth(ym);
+
+  const days = getDaysInMonth(m,y);
+  const T    = {};
+  OILS.forEach(o=>{ T[o.key]={upi:0,cash:0,spU:0,spC:0,rU:0,rC:0}; });
+
+  for(let d=1; d<=days; d++){
+    const e = salesData[dateKey(y,m,d)]; if(!e) continue;
+    OILS.forEach(o=>{
+      const upi=e[o.key]?.upi||0, cash=e[o.key]?.cash||0;
+      const p=getPriceForMonth(o.key,ym);
+      T[o.key].upi+=upi; T[o.key].cash+=cash;
+      T[o.key].rU+=upi*p; T[o.key].rC+=cash*p;
+    });
+    (e.specials||[]).forEach(s=>{
+      if(s.mode==='upi'){ T[s.oilKey].spU+=s.qty; T[s.oilKey].rU+=s.price; }
+      else               { T[s.oilKey].spC+=s.qty; T[s.oilKey].rC+=s.price; }
+    });
+  }
+
+  document.getElementById('summaryGrid').innerHTML = OILS.map(o=>{
+    const t=T[o.key];
+    const tL=t.upi+t.cash+t.spU+t.spC;
+    const tR=t.rU+t.rC;
+    return `
+    <div class="sum-card">
+      <div class="sum-card-top" style="background:${o.color}"></div>
+      <div class="sum-card-body">
+        <div class="sum-oil-name">${o.icon} ${o.name}</div>
+        <div class="sum-row"><span class="sum-key">UPI Sales</span><span class="sum-val">${(t.upi+t.spU).toFixed(2)} L</span></div>
+        <div class="sum-row"><span class="sum-key">Cash Sales</span><span class="sum-val">${(t.cash+t.spC).toFixed(2)} L</span></div>
+        <div class="sum-row"><span class="sum-key">UPI Revenue</span><span class="sum-val rev">₹${t.rU.toFixed(0)}</span></div>
+        <div class="sum-row"><span class="sum-key">Cash Revenue</span><span class="sum-val rev">₹${t.rC.toFixed(0)}</span></div>
+        <div class="sum-divider"></div>
+        <div class="sum-total-row">
+          <span class="sum-total-key">Total</span>
+          <span class="sum-total-val">${tL.toFixed(2)} L</span>
+        </div>
+        <div class="sum-rev-row"><span class="sum-rev-val">₹${tR.toFixed(0)} revenue</span></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const maxL = Math.max(1, ...OILS.map(o=>{ const t=T[o.key]; return t.upi+t.cash+t.spU+t.spC; }));
+  document.getElementById('bigSummary').innerHTML = OILS.map(o=>{
+    const t=T[o.key]; const total=t.upi+t.cash+t.spU+t.spC; const rev=t.rU+t.rC;
+    const pct = Math.round((total/maxL)*100);
+    return `
+    <div class="bsr-row">
+      <div class="bsr-left"><div class="bsr-dot" style="background:${o.color}"></div><div class="bsr-name">${o.icon} ${o.name}</div></div>
+      <div class="bsr-bar-wrap"><div class="bsr-bar" style="width:${pct}%;background:${o.color}"></div></div>
+      <div class="bsr-nums">
+        <div><span class="bsr-litres">${total.toFixed(2)}</span><span class="bsr-unit"> L</span></div>
+        <div class="bsr-rev">₹${rev.toFixed(0)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ──────────────────────────────────────────
+   DAYWISE PAGE
+   ────────────────────────────────────────── */
+let dwActiveOil='groundnut', dwExpanded={};
+
+function renderDaywise(){
+  const m  = parseInt(document.getElementById('dwMonthSel').value);
+  const y  = parseInt(document.getElementById('dwYearSel').value);
+  const ym = ymKey(m,y);
+  updateTopbarMonth(m,y); loadPricesForMonth(ym);
+
+  const days=getDaysInMonth(m,y);
+  let tU=0,tC=0,tRU=0,tRC=0;
+  const oU={},oC={},oRU={},oRC={};
+  OILS.forEach(o=>{ oU[o.key]=0;oC[o.key]=0;oRU[o.key]=0;oRC[o.key]=0; });
+
+  for(let d=1;d<=days;d++){
+    const e=salesData[dateKey(y,m,d)]; if(!e) continue;
+    OILS.forEach(o=>{
+      const upi=e[o.key]?.upi||0, cash=e[o.key]?.cash||0;
+      const p=getPriceForMonth(o.key,ym);
+      oU[o.key]+=upi;oC[o.key]+=cash;oRU[o.key]+=upi*p;oRC[o.key]+=cash*p;
+      tU+=upi;tC+=cash;tRU+=upi*p;tRC+=cash*p;
+    });
+    (e.specials||[]).forEach(s=>{
+      if(s.mode==='upi'){oU[s.oilKey]+=s.qty;oRU[s.oilKey]+=s.price;tU+=s.qty;tRU+=s.price;}
+      else              {oC[s.oilKey]+=s.qty;oRC[s.oilKey]+=s.price;tC+=s.qty;tRC+=s.price;}
+    });
+  }
+
+  const tL=tU+tC, tR=tRU+tRC;
+  const bE=(key,content)=>`<div class="dw-expand-body${dwExpanded[key]?' open':''}" id="dwexp_${key}">${content}</div>`;
+  const oR=(vf)=>OILS.map(o=>`<div class="dw-oil-item"><span class="dw-oil-item-name">${o.icon} ${o.name}</span>${vf(o)}</div>`).join('');
+
+  document.getElementById('dwTotalsPanel').innerHTML=`
+  <div class="dw-summary-block">
+    <div class="dw-sum-row" onclick="toggleDw('qty')">
+      <div class="dw-sum-label">📦 Total Quantity Sold</div>
+      <div class="dw-sum-meta"><div class="dw-sum-value">${tL.toFixed(2)} L</div><div class="dw-arrow${dwExpanded.qty?' open':''}" id="dwarr_qty">▼</div></div>
+    </div>
+    ${bE('qty', oR(o=>`<span class="dw-oil-item-val total">${(oU[o.key]+oC[o.key]).toFixed(2)} L</span>`))}
+  </div>
+  <div class="dw-summary-block">
+    <div class="dw-sum-row" onclick="toggleDw('upi')">
+      <div class="dw-sum-label">📲 Total UPI</div>
+      <div class="dw-sum-meta"><span class="dw-sum-badge upi">${tU.toFixed(2)} L</span><span class="dw-sum-badge rev">₹${tRU.toFixed(0)}</span><div class="dw-arrow${dwExpanded.upi?' open':''}" id="dwarr_upi">▼</div></div>
+    </div>
+    ${bE('upi', oR(o=>`<div style="display:flex;gap:14px"><span class="dw-oil-item-val upi">${oU[o.key].toFixed(2)} L</span><span style="font-size:12px;color:var(--muted)">₹${oRU[o.key].toFixed(0)}</span></div>`))}
+  </div>
+  <div class="dw-summary-block">
+    <div class="dw-sum-row" onclick="toggleDw('cash')">
+      <div class="dw-sum-label">💵 Total Cash</div>
+      <div class="dw-sum-meta"><span class="dw-sum-badge cash">${tC.toFixed(2)} L</span><span class="dw-sum-badge rev">₹${tRC.toFixed(0)}</span><div class="dw-arrow${dwExpanded.cash?' open':''}" id="dwarr_cash">▼</div></div>
+    </div>
+    ${bE('cash', oR(o=>`<div style="display:flex;gap:14px"><span class="dw-oil-item-val cash">${oC[o.key].toFixed(2)} L</span><span style="font-size:12px;color:var(--muted)">₹${oRC[o.key].toFixed(0)}</span></div>`))}
+  </div>
+  <div class="dw-summary-block">
+    <div class="dw-sum-row" onclick="toggleDw('rev')">
+      <div class="dw-sum-label">💰 Total Revenue</div>
+      <div class="dw-sum-meta"><div class="dw-sum-value" style="color:var(--green)">₹${tR.toFixed(0)}</div><div class="dw-arrow${dwExpanded.rev?' open':''}" id="dwarr_rev">▼</div></div>
+    </div>
+    ${bE('rev', oR(o=>{ const r=oRU[o.key]+oRC[o.key]; return`<div style="display:flex;gap:12px"><span style="color:var(--orange);font-weight:700">₹${r.toFixed(0)}</span><span style="font-size:11px;color:var(--muted)">📲₹${oRU[o.key].toFixed(0)} 💵₹${oRC[o.key].toFixed(0)}</span></div>`; }))}
+  </div>`;
+
+  document.getElementById('dwTabs').innerHTML = OILS.map(o=>
+    `<button class="tab-btn${o.key===dwActiveOil?' active':''}" onclick="switchDwTab('${o.key}')">${o.icon} ${o.name}</button>`
+  ).join('');
+
+  renderDwTable(dwActiveOil, m, y, ym);
+}
+
+function toggleDw(key){
+  dwExpanded[key] = !dwExpanded[key];
+  document.getElementById('dwarr_'+key)?.classList.toggle('open',dwExpanded[key]);
+  document.getElementById('dwexp_'+key)?.classList.toggle('open',dwExpanded[key]);
+}
+function switchDwTab(key){
+  dwActiveOil=key;
+  const m=parseInt(document.getElementById('dwMonthSel').value);
+  const y=parseInt(document.getElementById('dwYearSel').value);
+  document.querySelectorAll('#dwTabs .tab-btn').forEach((b,i)=>b.classList.toggle('active',OILS[i].key===key));
+  renderDwTable(key,m,y,ymKey(m,y));
+}
+function renderDwTable(oilKey,m,y,ym){
+  const days=getDaysInMonth(m,y);
+  const mNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  let tU=0,tC=0,tR=0,rows='';
+  for(let d=1;d<=days;d++){
+    const e=salesData[dateKey(y,m,d)];
+    const upi=e?(e[oilKey]?.upi||0):0;
+    const cash=e?(e[oilKey]?.cash||0):0;
+    const spU=e?(e.specials||[]).filter(s=>s.oilKey===oilKey&&s.mode==='upi').reduce((a,s)=>({qty:a.qty+s.qty,rev:a.rev+s.price}),{qty:0,rev:0}):{qty:0,rev:0};
+    const spC=e?(e.specials||[]).filter(s=>s.oilKey===oilKey&&s.mode!=='upi').reduce((a,s)=>({qty:a.qty+s.qty,rev:a.rev+s.price}),{qty:0,rev:0}):{qty:0,rev:0};
+    const p=getPriceForMonth(oilKey,ym);
+    const tU2=upi+spU.qty, tC2=cash+spC.qty, total=tU2+tC2;
+    const rev=upi*p+spU.rev+cash*p+spC.rev;
+    tU+=tU2;tC+=tC2;tR+=rev;
+    rows+=`<tr>
+      <td class="date-col">${d}${getDaySuffix(d)} ${mNames[m].slice(0,3)}</td>
+      <td class="${tU2?'':'zero'}">${tU2?tU2.toFixed(2)+'L':'—'}</td>
+      <td class="${tC2?'':'zero'}">${tC2?tC2.toFixed(2)+'L':'—'}</td>
+      <td class="total-col${!total?' zero':''}">${total?total.toFixed(2)+' L':'—'}</td>
+      <td style="color:var(--green);font-weight:600">${rev?'₹'+rev.toFixed(0):'—'}</td>
+    </tr>`;
+  }
+  document.getElementById('dwContent').innerHTML=`
+  <div class="table-wrap">
+    <table class="daytable">
+      <thead><tr><th>Date</th><th>📲 UPI</th><th>💵 Cash</th><th>Total (L)</th><th>Revenue</th></tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr>
+        <td>TOTAL</td>
+        <td>${tU.toFixed(2)} L</td><td>${tC.toFixed(2)} L</td>
+        <td>${(tU+tC).toFixed(2)} L</td>
+        <td style="color:var(--green)">₹${tR.toFixed(0)}</td>
+      </tr></tfoot>
+    </table>
+  </div>`;
+}
+
+/* ──────────────────────────────────────────
+   STOCK PAGE
+   ────────────────────────────────────────── */
+let currentStockDateKey='';
+
+/* ← NEW: clear entire month's stock data */
+function clearStockMonth(){
+  const m  = parseInt(document.getElementById('stMonthSel').value);
+  const y  = parseInt(document.getElementById('stYearSel').value);
+  const ym = ymKey(m,y);
+  const mName=['January','February','March','April','May','June','July','August',
+               'September','October','November','December'][m];
+  showConfirm('🗑',`Clear ${mName} ${y} Stock?`,
+    'This will delete all opening stock values AND daily production entries for this month.',
+    'Yes, Clear All', ()=>{
+      /* Remove opening stock */
+      delete stockData[ym];
+      save('so_stock', stockData);
+      /* Remove daily production entries for all days in this month */
+      for(let d=1; d<=getDaysInMonth(m,y); d++){
+        delete stockProduced[dateKey(y,m,d)];
+      }
+      save('so_stockProd', stockProduced);
+      renderStockPage();
+      showToast(`${mName} stock data cleared`);
+    });
+}
+
+function renderStockPage(){
+  const m  = parseInt(document.getElementById('stMonthSel').value);
+  const y  = parseInt(document.getElementById('stYearSel').value);
+  const ym = ymKey(m,y);
+  updateTopbarMonth(m,y);
+  if(!stockData[ym]) stockData[ym]={};
+
+  /* Opening stock cards */
+  document.getElementById('stockSetupGrid').innerHTML = OILS.map(o=>{
+    const op = stockData[ym][o.key]?.opening || 0;
+    return `
+    <div class="stock-setup-card">
+      <div class="ssc-header">
+        <div class="ssc-icon" style="background:${o.color}22">${o.icon}</div>
+        <div class="ssc-name">${o.name}</div>
+      </div>
+      <div class="ssc-input-wrap">
+        <span class="ssc-unit">L</span>
+        <input class="ssc-input" id="sop_${o.key}" type="number" min="0" step="0.1"
+               value="${op}" placeholder="0">
+      </div>
+      <button class="ssc-save-btn" onclick="saveOpeningStock('${o.key}','${ym}')">💾 Save Opening</button>
+    </div>`;
+  }).join('');
+
+  /* Day grid */
+  const days=getDaysInMonth(m,y);
+  const today=new Date();
+  const isCM=(today.getMonth()===m&&today.getFullYear()===y);
+  const todD=today.getDate();
+  let html='';
+  for(let d=1;d<=days;d++){
+    const k=dateKey(y,m,d);
+    const hasProd=stockProduced[k]&&OILS.some(o=>(stockProduced[k][o.key]||0)>0);
+    html+=`<div class="stock-day-cell${hasProd?' has-stock-data':''}${isCM&&d===todD?' today-stock':''}"
+                onclick="openStockEntry(${d},${m},${y})">
+             <span class="date-num">${d}</span>
+             <span class="date-sub">${getDaySuffix(d)}</span>
+           </div>`;
+  }
+  document.getElementById('stockDayGrid').innerHTML=html;
+  document.getElementById('stockEntryInterface').style.display='none';
+  renderStockTable(m,y,ym);
+}
+
+function saveOpeningStock(oilKey,ym){
+  const val=parseFloat(document.getElementById('sop_'+oilKey).value)||0;
+  if(!stockData[ym]) stockData[ym]={};
+  if(!stockData[ym][oilKey]) stockData[ym][oilKey]={};
+  stockData[ym][oilKey].opening=val;
+  save('so_stock',stockData);
+  showToast(`✓ Opening stock saved for ${OILS.find(o=>o.key===oilKey).name}`);
+  renderStockTable(
+    parseInt(document.getElementById('stMonthSel').value),
+    parseInt(document.getElementById('stYearSel').value), ym);
+}
+
+function openStockEntry(d,m,y){
+  currentStockDateKey=dateKey(y,m,d);
+  const ym=ymKey(m,y);
+  const mNames=['January','February','March','April','May','June','July','August',
+                'September','October','November','December'];
+  const existing=stockProduced[currentStockDateKey]||{};
+  const prevClosing=getClosingStockForDay(d-1,m,y,ym);
+  const ei=document.getElementById('stockEntryInterface');
+  ei.style.display='block';
+
+  ei.innerHTML=`
+  <div class="stock-entry-header">
+    <button class="back-btn" onclick="backToStockCal()">← Back</button>
+    <div class="entry-date-badge">${d}${getDaySuffix(d)} ${mNames[m]} ${y}</div>
+  </div>
+  ${OILS.map(o=>{
+    const prod=existing[o.key]||0;
+    const prevStock=prevClosing[o.key];
+    const todaySales=getDaySales(d,m,y,o.key);
+    const expectedClose=prevStock-todaySales+prod;
+    return `
+    <div class="stock-oil-row">
+      <div class="sor-header" style="position:relative">
+        <div class="oec-color-bar" style="background:${o.color};position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:0"></div>
+        <div class="sor-icon" style="background:${o.color}22;margin-left:8px">${o.icon}</div>
+        <div class="sor-name">${o.name}</div>
+        <div class="sor-opening-stock">Prev Stock: <b>${prevStock.toFixed(2)} L</b></div>
+      </div>
+      <div class="sor-body">
+        <div class="sor-fields">
+          <div class="sor-field">
+            <div class="sor-lbl">Today's Production (L)</div>
+            <div class="sor-input-group">
+              <span class="sor-unit">+ L</span>
+              <input class="sor-input" id="sp_${o.key}" type="number" min="0" step="0.1"
+                     value="${prod}" placeholder="0"
+                     oninput="updateStockPreview('${o.key}',${prevStock},${todaySales})">
+            </div>
+          </div>
+          <div class="sor-field">
+            <div class="sor-lbl">Today's Sales (auto)</div>
+            <div class="sor-input-group" style="opacity:.7;pointer-events:none">
+              <span class="sor-unit">- L</span>
+              <input class="sor-input" type="number" value="${todaySales.toFixed(2)}" disabled>
+            </div>
+          </div>
+        </div>
+        <div class="sor-preview" id="spre_${o.key}">
+          <span class="sor-preview-label">${prevStock.toFixed(2)} − ${todaySales.toFixed(2)} + ${prod.toFixed(2)} = </span>
+          <span class="sor-preview-result">${expectedClose.toFixed(2)} L</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('')}
+  <button class="save-stock-btn" onclick="saveStockDay()">💾 Save Stock Entry</button>
+  <div class="save-msg" id="stockSaveMsg"></div>`;
+}
+
+function updateStockPreview(ok,prev,sales){
+  const prod=parseFloat(document.getElementById('sp_'+ok).value)||0;
+  const cl=prev-sales+prod;
+  const el=document.getElementById('spre_'+ok);
+  if(el) el.innerHTML=`
+    <span class="sor-preview-label">${prev.toFixed(2)} − ${sales.toFixed(2)} + ${prod.toFixed(2)} = </span>
+    <span class="sor-preview-result" style="color:${cl<0?'var(--red)':'var(--purple)'}">${cl.toFixed(2)} L</span>`;
+}
+function saveStockDay(){
+  const prod={};
+  OILS.forEach(o=>{ prod[o.key]=parseFloat(document.getElementById('sp_'+o.key).value)||0; });
+  stockProduced[currentStockDateKey]=prod;
+  save('so_stockProd',stockProduced);
+  document.getElementById('stockSaveMsg').textContent='✓ Saved!';
+  showToast('Stock entry saved!');
+  const m=parseInt(document.getElementById('stMonthSel').value);
+  const y=parseInt(document.getElementById('stYearSel').value);
+  renderStockTable(m,y,ymKey(m,y));
+  setTimeout(()=>{ const el=document.getElementById('stockSaveMsg');if(el)el.textContent=''; },3000);
+}
+function backToStockCal(){ document.getElementById('stockEntryInterface').style.display='none'; renderStockPage(); }
+
+function getClosingStockForDay(d,m,y,ym){
+  const result={};
+  OILS.forEach(o=>{ result[o.key]=(stockData[ym]?.[o.key]?.opening)||0; });
+  if(d<1) return result;
+  for(let dd=1;dd<=Math.min(d,getDaysInMonth(m,y));dd++){
+    const k=dateKey(y,m,dd);
+    const e=salesData[k];
+    if(e){
+      OILS.forEach(o=>{ result[o.key]-=(e[o.key]?.upi||0)+(e[o.key]?.cash||0); });
+      (e.specials||[]).forEach(s=>{ result[s.oilKey]-=s.qty; });
+    }
+    const p=stockProduced[k];
+    if(p) OILS.forEach(o=>{ result[o.key]+=(p[o.key]||0); });
+  }
+  return result;
+}
+function getDaySales(d,m,y,ok){
+  const e=salesData[dateKey(y,m,d)]; if(!e) return 0;
+  return (e[ok]?.upi||0)+(e[ok]?.cash||0)+(e.specials||[]).filter(s=>s.oilKey===ok).reduce((a,s)=>a+s.qty,0);
+}
+
+let stockRowExpanded={};
+function renderStockTable(m,y,ym){
+  const days=getDaysInMonth(m,y);
+  const oilNames=OILS.map(o=>`<th>${o.icon} ${o.name}</th>`).join('');
+  let rows='';
+  for(let d=1;d<=days;d++){
+    const k=dateKey(y,m,d);
+    const closing=getClosingStockForDay(d,m,y,ym);
+    const prod=stockProduced[k]||{};
+    const rk=`row_${d}`;
+    const totalStock=OILS.reduce((a,o)=>a+closing[o.key],0);
+    const mN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m];
+    rows+=`
+    <tr>
+      <td class="stock-date">${d}${getDaySuffix(d)} ${mN}</td>
+      ${OILS.map(o=>`<td class="stock-closing${closing[o.key]<0?' stock-low':''}">${closing[o.key].toFixed(2)}</td>`).join('')}
+      <td class="total-col" style="font-family:'Playfair Display',serif;font-size:14px">${totalStock.toFixed(2)}</td>
+      <td><button class="stock-expand-btn${stockRowExpanded[rk]?' open':''}" id="seb_${rk}"
+                  onclick="toggleStockRow('${rk}',${d},${m},${y},'${ym}')">▼</button></td>
+    </tr>
+    <tr class="stock-detail-row" id="sdr_${rk}" style="display:${stockRowExpanded[rk]?'table-row':'none'}">
+      <td colspan="${OILS.length+3}">
+        <div class="stock-detail-inner">
+          ${OILS.map(o=>{
+            const s=getDaySales(d,m,y,o.key);
+            const pr=prod[o.key]||0;
+            const prev=getClosingStockForDay(d-1,m,y,ym)[o.key];
+            if(!s&&!pr) return '';
+            return `<div class="stock-detail-chip">
+              <span style="font-size:16px">${o.icon}</span>
+              <span class="sdc-label">${o.name}:</span>
+              <span class="sdc-val">${prev.toFixed(1)}${s?` − ${s.toFixed(1)}`:''}${pr?` + ${pr.toFixed(1)}`:''} = ${closing[o.key].toFixed(1)}L</span>
+            </div>`;
+          }).filter(Boolean).join('')||'<span style="color:var(--muted);font-size:13px">No activity today</span>'}
+        </div>
+      </td>
+    </tr>`;
+  }
+  document.getElementById('stockTableWrap').innerHTML=`
+  <div class="stock-table-wrap">
+    <table class="stock-table">
+      <thead><tr><th>Date</th>${oilNames}<th>Total</th><th></th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>`;
+}
+function toggleStockRow(rk,d,m,y,ym){
+  stockRowExpanded[rk]=!stockRowExpanded[rk];
+  document.getElementById('seb_'+rk)?.classList.toggle('open',stockRowExpanded[rk]);
+  const row=document.getElementById('sdr_'+rk);
+  if(row) row.style.display=stockRowExpanded[rk]?'table-row':'none';
+}
+
+/* ──────────────────────────────────────────
+   TOAST
+   ────────────────────────────────────────── */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
